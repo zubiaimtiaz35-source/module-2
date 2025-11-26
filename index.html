@@ -1,0 +1,563 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>EOMS - Project Management Module</title>
+    <link rel="stylesheet" href="./style.css">
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" rel="stylesheet">
+</head>
+<body>
+    <!-- Header -->
+    <div class="header">
+        <div class="header-content">
+            <h1>Enterprise Operations Management System</h1>
+            <div class="user-info">
+                <img src="https://images.unsplash.com/photo-1535713875002-d1d0cf377fde?w=40&h=40&fit=crop&crop=face" alt="Admin">
+                <span>Admin</span>
+            </div>
+        </div>
+    </div>
+
+    <!-- Main Container -->
+    <div class="container">
+        <!-- Sidebar -->
+        <div class="sidebar">
+            <div class="module-title">
+                <h2><i class="fas fa-project-diagram"></i> Project Management Module</h2>
+            </div>
+            <nav class="sidebar-nav">
+                <a href="#project-list" class="nav-item active" data-section="project-list">
+                    <i class="fas fa-list"></i>
+                    <span>Project List</span>
+                </a>
+                <a href="#project-details" class="nav-item" data-section="project-details">
+                    <i class="fas fa-info-circle"></i>
+                    <span>Project Details</span>
+                </a>
+                <a href="#tasks-board" class="nav-item" data-section="tasks-board">
+                    <i class="fas fa-columns"></i>
+                    <span>Tasks Board</span>
+                </a>
+                <a href="#gantt-chart" class="nav-item" data-section="gantt-chart">
+                    <i class="fas fa-chart-bar"></i>
+                    <span>Gantt Chart</span>
+                </a>
+                <a href="#team-assignment" class="nav-item" data-section="team-assignment">
+                    <i class="fas fa-users"></i>
+                    <span>Team Assignment</span>
+                </a>
+                <a href="#milestones" class="nav-item" data-section="milestones">
+                    <i class="fas fa-flag"></i>
+                    <span>Milestones</span>
+                </a>
+                <a href="#reports" class="nav-item" data-section="reports">
+                    <i class="fas fa-chart-pie"></i>
+                    <span>Reports</span>
+                </a>
+                <a href="#sprint-planning" class="nav-item" data-section="sprint-planning">
+                    <i class="fas fa-running"></i>
+                    <span>Sprint Planning</span>
+                </a>
+                <a href="#risk-management" class="nav-item" data-section="risk-management">
+                    <i class="fas fa-exclamation-triangle"></i>
+                    <span>Risk Management</span>
+                </a>
+            </nav>
+        </div>
+
+        <!-- Main Content -->
+        <div class="main-content">
+            <!-- Project List Section -->
+            <section id="project-list" class="section active">
+                <div class="section-header">
+                    <h3>Project List</h3>
+                    <div class="header-actions">
+                        <div class="search-box">
+                            <i class="fas fa-search"></i>
+                            <input type="text" id="projectSearch" placeholder="Search projects...">
+                        </div>
+                        <button class="btn btn-primary" onclick="openProjectModal()">
+                            <i class="fas fa-plus"></i> New Project
+                        </button>
+                    </div>
+                </div>
+
+                <div class="filters-row">
+                    <select id="projectStatusFilter" class="form-control" onchange="filterProjects()">
+                        <option value="all">All Status</option>
+                        <option value="planning">Planning</option>
+                        <option value="active">Active</option>
+                        <option value="on-hold">On Hold</option>
+                        <option value="completed">Completed</option>
+                    </select>
+                    <select id="projectPriorityFilter" class="form-control" onchange="filterProjects()">
+                        <option value="all">All Priority</option>
+                        <option value="high">High</option>
+                        <option value="medium">Medium</option>
+                        <option value="low">Low</option>
+                    </select>
+                </div>
+
+                <div class="projects-grid" id="projectsGrid">
+                    <!-- Projects will be loaded here -->
+                </div>
+            </section>
+
+            <!-- Project Details Section -->
+            <section id="project-details" class="section">
+                <div class="section-header">
+                    <h3>Project Details</h3>
+                    <button class="btn btn-secondary" onclick="switchSection('project-list')">
+                        <i class="fas fa-arrow-left"></i> Back to List
+                    </button>
+                </div>
+                <div class="project-details-container" id="projectDetailsContainer">
+                    <!-- Project details will be loaded here -->
+                </div>
+            </section>
+
+            <!-- Tasks Board Section -->
+            <section id="tasks-board" class="section">
+                <div class="section-header">
+                    <h3>Tasks Board (Kanban)</h3>
+                    <div class="header-actions">
+                        <select id="projectSelect" class="form-control" onchange="loadTasksBoard()">
+                            <option value="">Select Project</option>
+                        </select>
+                        <button class="btn btn-primary" onclick="openTaskModal()">
+                            <i class="fas fa-plus"></i> Add Task
+                        </button>
+                    </div>
+                </div>
+
+                <div class="kanban-board" id="kanbanBoard">
+                    <div class="kanban-column" data-status="todo">
+                        <div class="column-header">
+                            <h4>To Do</h4>
+                            <span class="column-count">0</span>
+                        </div>
+                        <div class="tasks-list" id="tasks-todo"></div>
+                    </div>
+                    <div class="kanban-column" data-status="in-progress">
+                        <div class="column-header">
+                            <h4>In Progress</h4>
+                            <span class="column-count">0</span>
+                        </div>
+                        <div class="tasks-list" id="tasks-in-progress"></div>
+                    </div>
+                    <div class="kanban-column" data-status="review">
+                        <div class="column-header">
+                            <h4>Review</h4>
+                            <span class="column-count">0</span>
+                        </div>
+                        <div class="tasks-list" id="tasks-review"></div>
+                    </div>
+                    <div class="kanban-column" data-status="done">
+                        <div class="column-header">
+                            <h4>Done</h4>
+                            <span class="column-count">0</span>
+                        </div>
+                        <div class="tasks-list" id="tasks-done"></div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- Gantt Chart Section -->
+            <section id="gantt-chart" class="section">
+                <div class="section-header">
+                    <h3>Gantt Chart</h3>
+                    <div class="header-actions">
+                        <select id="ganttProjectSelect" class="form-control" onchange="loadGanttChart()">
+                            <option value="">Select Project</option>
+                        </select>
+                    </div>
+                </div>
+
+                <div class="gantt-container">
+                    <div class="gantt-header">
+                        <div class="gantt-task-header">Task</div>
+                        <div class="gantt-timeline-header">
+                            <div class="timeline-months" id="timelineMonths"></div>
+                        </div>
+                    </div>
+                    <div class="gantt-body" id="ganttBody"></div>
+                </div>
+            </section>
+
+            <!-- Team Assignment Section -->
+            <section id="team-assignment" class="section">
+                <div class="section-header">
+                    <h3>Team Assignment</h3>
+                    <div class="header-actions">
+                        <select id="teamProjectSelect" class="form-control" onchange="loadTeamAssignment()">
+                            <option value="">Select Project</option>
+                        </select>
+                        <button class="btn btn-primary" onclick="openTeamAssignmentModal()">
+                            <i class="fas fa-user-plus"></i> Assign Team
+                        </button>
+                    </div>
+                </div>
+
+                <div class="team-assignment-container">
+                    <div class="team-members-list" id="teamMembersList">
+                        <!-- Team members will be loaded here -->
+                    </div>
+                    <div class="workload-chart">
+                        <h4>Workload Distribution</h4>
+                        <div class="workload-bars" id="workloadBars"></div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- Milestones Section -->
+            <section id="milestones" class="section">
+                <div class="section-header">
+                    <h3>Project Milestones</h3>
+                    <div class="header-actions">
+                        <select id="milestoneProjectSelect" class="form-control" onchange="loadMilestones()">
+                            <option value="">Select Project</option>
+                        </select>
+                        <button class="btn btn-primary" onclick="openMilestoneModal()">
+                            <i class="fas fa-plus"></i> Add Milestone
+                        </button>
+                    </div>
+                </div>
+
+                <div class="milestones-timeline" id="milestonesTimeline">
+                    <!-- Milestones will be loaded here -->
+                </div>
+            </section>
+
+            <!-- Reports Section -->
+            <section id="reports" class="section">
+                <div class="section-header">
+                    <h3>Project Reports</h3>
+                    <div class="header-actions">
+                        <select id="reportType" class="form-control" onchange="generateReport()">
+                            <option value="overview">Project Overview</option>
+                            <option value="progress">Progress Report</option>
+                            <option value="team">Team Performance</option>
+                            <option value="risks">Risk Analysis</option>
+                        </select>
+                        <button class="btn btn-success" onclick="exportReport()">
+                            <i class="fas fa-download"></i> Export PDF
+                        </button>
+                    </div>
+                </div>
+
+                <div class="reports-dashboard">
+                    <div class="report-cards">
+                        <div class="report-card">
+                            <div class="report-icon">
+                                <i class="fas fa-project-diagram"></i>
+                            </div>
+                            <div class="report-info">
+                                <h4>Active Projects</h4>
+                                <span class="report-number" id="activeProjectsCount">0</span>
+                            </div>
+                        </div>
+                        <div class="report-card">
+                            <div class="report-icon">
+                                <i class="fas fa-tasks"></i>
+                            </div>
+                            <div class="report-info">
+                                <h4>Completed Tasks</h4>
+                                <span class="report-number" id="completedTasksCount">0</span>
+                            </div>
+                        </div>
+                        <div class="report-card">
+                            <div class="report-icon">
+                                <i class="fas fa-clock"></i>
+                            </div>
+                            <div class="report-info">
+                                <h4>On Time</h4>
+                                <span class="report-number" id="onTimePercentage">0%</span>
+                            </div>
+                        </div>
+                        <div class="report-card">
+                            <div class="report-icon">
+                                <i class="fas fa-exclamation-triangle"></i>
+                            </div>
+                            <div class="report-info">
+                                <h4>Risks</h4>
+                                <span class="report-number" id="activeRisksCount">0</span>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="report-content" id="reportContent">
+                        <!-- Report content will be loaded here -->
+                    </div>
+                </div>
+            </section>
+
+            <!-- Sprint Planning Section -->
+            <section id="sprint-planning" class="section">
+                <div class="section-header">
+                    <h3>Sprint Planning</h3>
+                    <div class="header-actions">
+                        <select id="sprintProjectSelect" class="form-control" onchange="loadSprintPlanning()">
+                            <option value="">Select Project</option>
+                        </select>
+                        <button class="btn btn-primary" onclick="openSprintModal()">
+                            <i class="fas fa-plus"></i> New Sprint
+                        </button>
+                    </div>
+                </div>
+
+                <div class="sprint-container">
+                    <div class="sprint-backlog">
+                        <h4>Product Backlog</h4>
+                        <div class="backlog-items" id="backlogItems"></div>
+                    </div>
+                    <div class="sprint-board">
+                        <h4>Current Sprint</h4>
+                        <div class="sprint-details" id="sprintDetails"></div>
+                        <div class="sprint-tasks" id="sprintTasks"></div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- Risk Management Section -->
+            <section id="risk-management" class="section">
+                <div class="section-header">
+                    <h3>Risk Management</h3>
+                    <div class="header-actions">
+                        <select id="riskProjectSelect" class="form-control" onchange="loadRisks()">
+                            <option value="">Select Project</option>
+                        </select>
+                        <button class="btn btn-primary" onclick="openRiskModal()">
+                            <i class="fas fa-plus"></i> Add Risk
+                        </button>
+                    </div>
+                </div>
+
+                <div class="risks-container">
+                    <div class="risk-matrix">
+                        <h4>Risk Matrix</h4>
+                        <div class="matrix-grid" id="riskMatrix"></div>
+                    </div>
+                    <div class="risks-list">
+                        <h4>All Risks</h4>
+                        <div class="risks-table" id="risksTable"></div>
+                    </div>
+                </div>
+            </section>
+        </div>
+    </div>
+
+    <!-- Project Modal -->
+    <div id="projectModal" class="modal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h3 id="projectModalTitle">New Project</h3>
+                <button class="close" onclick="closeModal('projectModal')">&times;</button>
+            </div>
+            <div class="modal-body">
+                <form id="projectForm">
+                    <div class="form-group">
+                        <label>Project Name</label>
+                        <input type="text" id="projectName" class="form-control" required>
+                    </div>
+                    <div class="form-group">
+                        <label>Description</label>
+                        <textarea id="projectDescription" class="form-control" rows="3" required></textarea>
+                    </div>
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label>Start Date</label>
+                            <input type="date" id="projectStartDate" class="form-control" required>
+                        </div>
+                        <div class="form-group">
+                            <label>End Date</label>
+                            <input type="date" id="projectEndDate" class="form-control" required>
+                        </div>
+                    </div>
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label>Priority</label>
+                            <select id="projectPriority" class="form-control" required>
+                                <option value="high">High</option>
+                                <option value="medium">Medium</option>
+                                <option value="low">Low</option>
+                            </select>
+                        </div>
+                        <div class="form-group">
+                            <label>Status</label>
+                            <select id="projectStatus" class="form-control" required>
+                                <option value="planning">Planning</option>
+                                <option value="active">Active</option>
+                                <option value="on-hold">On Hold</option>
+                                <option value="completed">Completed</option>
+                            </select>
+                        </div>
+                    </div>
+                    <div class="form-group">
+                        <label>Project Manager</label>
+                        <select id="projectManager" class="form-control" required>
+                            <option value="">Select Manager</option>
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label>Budget (₹)</label>
+                        <input type="number" id="projectBudget" class="form-control" required>
+                    </div>
+                </form>
+            </div>
+            <div class="modal-footer">
+                <button class="btn btn-secondary" onclick="closeModal('projectModal')">Cancel</button>
+                <button class="btn btn-primary" onclick="saveProject()">Save Project</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Task Modal -->
+    <div id="taskModal" class="modal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h3>Add Task</h3>
+                <button class="close" onclick="closeModal('taskModal')">&times;</button>
+            </div>
+            <div class="modal-body">
+                <form id="taskForm">
+                    <div class="form-group">
+                        <label>Task Title</label>
+                        <input type="text" id="taskTitle" class="form-control" required>
+                    </div>
+                    <div class="form-group">
+                        <label>Description</label>
+                        <textarea id="taskDescription" class="form-control" rows="3"></textarea>
+                    </div>
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label>Assignee</label>
+                            <select id="taskAssignee" class="form-control" required>
+                                <option value="">Select Assignee</option>
+                            </select>
+                        </div>
+                        <div class="form-group">
+                            <label>Priority</label>
+                            <select id="taskPriority" class="form-control" required>
+                                <option value="high">High</option>
+                                <option value="medium">Medium</option>
+                                <option value="low">Low</option>
+                            </select>
+                        </div>
+                    </div>
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label>Due Date</label>
+                            <input type="date" id="taskDueDate" class="form-control" required>
+                        </div>
+                        <div class="form-group">
+                            <label>Estimated Hours</label>
+                            <input type="number" id="taskHours" class="form-control" required>
+                        </div>
+                    </div>
+                </form>
+            </div>
+            <div class="modal-footer">
+                <button class="btn btn-secondary" onclick="closeModal('taskModal')">Cancel</button>
+                <button class="btn btn-primary" onclick="saveTask()">Save Task</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Milestone Modal -->
+    <div id="milestoneModal" class="modal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h3>Add Milestone</h3>
+                <button class="close" onclick="closeModal('milestoneModal')">&times;</button>
+            </div>
+            <div class="modal-body">
+                <form id="milestoneForm">
+                    <div class="form-group">
+                        <label>Milestone Name</label>
+                        <input type="text" id="milestoneName" class="form-control" required>
+                    </div>
+                    <div class="form-group">
+                        <label>Description</label>
+                        <textarea id="milestoneDescription" class="form-control" rows="3"></textarea>
+                    </div>
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label>Due Date</label>
+                            <input type="date" id="milestoneDueDate" class="form-control" required>
+                        </div>
+                        <div class="form-group">
+                            <label>Status</label>
+                            <select id="milestoneStatus" class="form-control" required>
+                                <option value="upcoming">Upcoming</option>
+                                <option value="in-progress">In Progress</option>
+                                <option value="achieved">Achieved</option>
+                                <option value="delayed">Delayed</option>
+                            </select>
+                        </div>
+                    </div>
+                </form>
+            </div>
+            <div class="modal-footer">
+                <button class="btn btn-secondary" onclick="closeModal('milestoneModal')">Cancel</button>
+                <button class="btn btn-primary" onclick="saveMilestone()">Save Milestone</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Risk Modal -->
+    <div id="riskModal" class="modal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h3>Add Risk</h3>
+                <button class="close" onclick="closeModal('riskModal')">&times;</button>
+            </div>
+            <div class="modal-body">
+                <form id="riskForm">
+                    <div class="form-group">
+                        <label>Risk Description</label>
+                        <input type="text" id="riskDescription" class="form-control" required>
+                    </div>
+                    <div class="form-group">
+                        <label>Category</label>
+                        <select id="riskCategory" class="form-control" required>
+                            <option value="technical">Technical</option>
+                            <option value="schedule">Schedule</option>
+                            <option value="resource">Resource</option>
+                            <option value="financial">Financial</option>
+                        </select>
+                    </div>
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label>Probability</label>
+                            <select id="riskProbability" class="form-control" required>
+                                <option value="low">Low</option>
+                                <option value="medium">Medium</option>
+                                <option value="high">High</option>
+                            </select>
+                        </div>
+                        <div class="form-group">
+                            <label>Impact</label>
+                            <select id="riskImpact" class="form-control" required>
+                                <option value="low">Low</option>
+                                <option value="medium">Medium</option>
+                                <option value="high">High</option>
+                            </select>
+                        </div>
+                    </div>
+                    <div class="form-group">
+                        <label>Mitigation Plan</label>
+                        <textarea id="riskMitigation" class="form-control" rows="3"></textarea>
+                    </div>
+                </form>
+            </div>
+            <div class="modal-footer">
+                <button class="btn btn-secondary" onclick="closeModal('riskModal')">Cancel</button>
+                <button class="btn btn-primary" onclick="saveRisk()">Save Risk</button>
+            </div>
+        </div>
+    </div>
+
+    <script src="./script.js"></script>
+</body>
+</html>
